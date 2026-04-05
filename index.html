@@ -1,0 +1,785 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CodeLab | Professional HTML Learning Hub</title>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<link rel="icon" href="favicon.svg" type="image/svg+xml">
+<meta name="description" content="CodeLab - Learn HTML through interactive lessons, quizzes, Tetris game, and gamified progression">
+<meta name="theme-color" content="#0d1b2d">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<!-- Manifest disabled for local CORS -->
+<svg xmlns="http://www.w3.org/2000/svg" style="display: none;">
+  <symbol id="icon-computer" viewBox="0 0 24 24">
+    <path d="M20 18c1.1 0 2-.9 2 2V6c0-1.1-.9-2-2-2H4c-1.1 0-2 .9-2 2v10c0 1.1 .9 2 2 2H0v2h24v-2h-4zM4 6h16v10H4V6z"></path>
+  </symbol>
+</svg>
+</head>
+<body class="dark">
+<div class="background"></div>
+  
+  <!-- Fixed Auth Container - Step 2/5 TODO.md -->
+  <div class="auth-container" id="authContainer">
+    <!-- Login Tab -->
+    <div id="loginTabContent" class="tab-panel active">
+      <div class="login-card">
+        <div class="card-header">
+          <div class="logo-icon">👤</div>
+          <h2>Login</h2>
+          <p>Welcome back to CodeLab</p>
+        </div>
+        <div class="input-group">
+          <label>Username</label>
+          <input id="loginUsername" type="text" placeholder="Enter username">
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input id="loginPassword" type="password" placeholder="Enter password">
+        </div>
+        <button class="btn-primary" onclick="login()">Login</button>
+        <p id="loginStatus" class="status-msg"></p>
+        <div class="actions">
+          <a href="#" onclick="forgotPassword()">Forgot Password?</a>
+        </div>
+        <p class="switch-text">No account yet? <a href="#" onclick="showAuthTab('signup'); return false;">Create one</a></p>
+      </div>
+    </div>
+    
+    <!-- Register Tab (Hidden by default) -->
+    <div id="signupTabContent" class="tab-panel">
+      <div class="login-card">
+        <div class="card-header">
+          <div class="logo-icon">✨</div>
+          <h2>Create Account</h2>
+          <p>Join CodeLab today</p>
+        </div>
+        <div class="input-group">
+          <label>Username</label>
+          <input id="signupUsername" type="text" placeholder="Choose username">
+        </div>
+        <div class="input-group">
+          <label>Nickname</label>
+          <input id="signupNickname" type="text" placeholder="Display name">
+        </div>
+        <div class="input-group">
+          <label>Password</label>
+          <input id="signupPassword" type="password" placeholder="At least 6 chars">
+        </div>
+        <div class="input-group">
+          <label>Confirm Password</label>
+          <input id="signupConfirm" type="password" placeholder="Repeat password">
+        </div>
+        <button class="btn-primary" onclick="register()">Create Account</button>
+        <p id="signupStatus" class="status-msg"></p>
+        <p class="switch-text">Already have an account? <a href="#" onclick="showAuthTab('login'); return false;">Back to login</a></p>
+      </div>
+    </div>
+  </div>
+  
+<!-- Popup Notifications -->
+<div class="popup-container" id="popupContainer"></div>
+<div class="success-overlay" id="successOverlay" aria-hidden="true">
+  <div class="success-ring">
+    <div class="success-check">✓</div>
+  </div>
+  <p id="successOverlayText">Success</p>
+</div>
+
+<!-- Complete Forgot Password Modal -->
+<div class="modal forgot-password-modal" id="forgotPasswordModal" style="display:none;">
+  <div class="modal-content glass-panel">
+    <div class="forgot-header">
+      <div class="logo-icon">🔒</div>
+      <h2>Reset Password</h2>
+      <p>Enter email or LRN to reset</p>
+    </div>
+    <div id="forgotStep1">
+      <div class="input-group">
+        <label>Email/LRN</label>
+        <input id="forgotEmailLRN" type="text" placeholder="Enter email or LRN">
+      </div>
+      <button class="btn-primary" onclick="sendResetCode()">Send Code</button>
+      <p id="forgotStatus"></p>
+    </div>
+    <button class="btn-secondary" onclick="closeForgotPasswordModal()">Close</button>
+  </div>
+</div>
+
+<!-- Main Interface -->
+  <!-- STEP 2/5 COMPLETE: Auth forms added -->
+  <div id="mainInterface" style="display:none; height:100vh; overflow:hidden;">
+  <!-- Sidebar -->
+  <div class="sidebar glass-panel">
+    <div class="sidebar-header">
+      <div class="logo-area">
+        <div class="logo-icon-small">📱</div>
+        <h2>CodeLab</h2>
+      </div>
+    </div>
+    
+    <!-- User Section -->
+    <div class="sidebar-user">
+      <div class="user-avatar" id="sidebarAvatar" role="img" aria-label="Profile picture"></div>
+      <div class="user-info">
+        <h4 id="sidebarUsername">Demo User</h4>
+        <div class="user-level">
+          <span>⭐</span>
+          <span>Level <span id="sidebarLevel">1</span></span>
+        </div>
+      </div>
+    </div>
+    
+    <!-- Navigation -->
+    <nav class="nav-links">
+      <button type="button" data-page="dashboard" onclick="showPage('dashboard')" class="nav-btn active">
+        <span>📊</span> Dashboard
+      </button>
+      <button type="button" data-page="lesson" onclick="showPage('lesson')" class="nav-btn">
+        <span>📚</span> Lessons
+      </button>
+      <button type="button" data-page="quizzes" onclick="showPage('quizzes')" class="nav-btn">
+        <span>📝</span> Quizzes
+      </button>
+      <button type="button" data-page="achievements" onclick="showPage('achievements')" class="nav-btn">
+        <span>🏆</span> Achievements
+      </button>
+      <button type="button" data-page="games" onclick="showPage('games')" class="nav-btn">
+        <span>🎮</span> Games
+      </button>
+    </nav>
+    
+    <!-- Footer -->
+    <div class="sidebar-footer">
+      <button type="button" onclick="toggleSettings()" class="nav-btn">
+        <span>⚙️</span> Settings
+      </button>
+      <button type="button" onclick="logout()" class="nav-btn logout-btn">
+        <span>🚪</span> Logout
+      </button>
+    </div>
+  </div>
+
+  <!-- Settings Overlay -->
+  <div class="settings-overlay" id="settingsOverlay" onclick="toggleSettings()" aria-hidden="true"></div>
+
+  <!-- Settings Panel -->
+  <div class="settings-card" id="settings" aria-hidden="true">
+    <div class="settings-header">
+      <div>
+        <h3>⚙️ Settings</h3>
+        <p>Manage your account, privacy, and learning preferences.</p>
+      </div>
+      <button class="settings-close" onclick="toggleSettings()" aria-label="Close settings">✕</button>
+    </div>
+
+    <div class="settings-section">
+      <h4>Profile</h4>
+      <div class="avatar-settings">
+        <div class="avatar-preview-panel">
+          <div class="user-avatar avatar-preview" id="settingsAvatarPreview" role="img" aria-label="Selected profile picture"></div>
+          <p>Choose a built-in avatar or upload your own photo.</p>
+        </div>
+        <div class="avatar-picker">
+          <button type="button" class="avatar-option active" data-avatar-choice="wave" onclick="selectAvatarPreset('wave')" aria-label="Select blue avatar"></button>
+          <button type="button" class="avatar-option" data-avatar-choice="sunset" onclick="selectAvatarPreset('sunset')" aria-label="Select warm avatar"></button>
+          <button type="button" class="avatar-option" data-avatar-choice="forest" onclick="selectAvatarPreset('forest')" aria-label="Select green avatar"></button>
+        </div>
+        <div class="avatar-upload-row">
+          <label class="btn-secondary avatar-upload-btn" for="avatarUpload">Upload Picture</label>
+          <input id="avatarUpload" type="file" accept="image/*" onchange="handleAvatarUpload(event)">
+          <button type="button" class="btn-secondary" onclick="clearCustomAvatar()">Remove Custom Photo</button>
+        </div>
+      </div>
+      <div class="form-grid settings-form-grid">
+        <div class="input-group has-label">
+          <label>Nickname</label>
+          <input id="nickname" value="Demo User">
+        </div>
+        <div class="input-group has-label">
+          <label>Email</label>
+          <input id="email" value="">
+        </div>
+        <div class="input-group has-label">
+          <label>Phone</label>
+          <input id="phone" value="" placeholder="e.g. +63 912 345 6789">
+        </div>
+        <div class="input-group has-label full-width">
+          <label>Bio</label>
+          <textarea id="bio">Learning HTML!</textarea>
+        </div>
+      </div>
+
+      <div class="verification-grid">
+        <div class="verify-card">
+          <div class="verify-head">
+            <strong>Email Verification</strong>
+            <span id="emailVerifyBadge" class="verify-badge">Unverified</span>
+          </div>
+          <div class="verify-actions">
+            <button class="btn-secondary" type="button" onclick="sendEmailVerificationCode()">Send Code</button>
+            <input id="emailVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+            <button class="btn-primary" type="button" onclick="verifyEmailCode()">Verify</button>
+          </div>
+          <p id="emailVerifyHelp" class="verify-help"></p>
+        </div>
+
+        <div class="verify-card">
+          <div class="verify-head">
+            <strong>Phone Verification</strong>
+            <span id="phoneVerifyBadge" class="verify-badge">Unverified</span>
+          </div>
+          <div class="verify-actions">
+            <button class="btn-secondary" type="button" onclick="sendPhoneVerificationCode()">Send Code</button>
+            <input id="phoneVerifyCode" type="text" inputmode="numeric" maxlength="6" placeholder="6-digit code">
+            <button class="btn-primary" type="button" onclick="verifyPhoneCode()">Verify</button>
+          </div>
+          <p id="phoneVerifyHelp" class="verify-help"></p>
+        </div>
+      </div>
+
+      <div class="profile-actions settings-actions">
+        <button class="btn-primary" onclick="saveProfile()">Save Profile</button>
+        <p id="profileStatus"></p>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h4>Appearance</h4>
+      <div class="setting-item">
+        <div>
+          <strong>Dark Mode</strong>
+          <p>Switch between light and dark workspace styles.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="darkModeToggle" checked onchange="toggleDark()">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h4>Security</h4>
+      <div class="setting-item">
+        <div>
+          <strong>Session Lock</strong>
+          <p>Require re-entry to continue after inactivity.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="sessionLockToggle" onchange="toggleSetting('sessionLock')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>Login Alerts</strong>
+          <p>Show alerts when the account is accessed on this device.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="loginAlertsToggle" onchange="toggleSetting('loginAlerts')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <button class="btn-secondary settings-full-btn" onclick="forgotPassword()">Reset Password</button>
+    </div>
+
+    <div class="settings-section">
+      <h4>Learning</h4>
+      <div class="setting-item">
+        <div>
+          <strong>Hints</strong>
+          <p>Keep lesson hints available while practicing.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="lessonHintsToggle" onchange="toggleSetting('lessonHints')">
+          <span class="slider"></span>
+        </label>
+      </div>
+      <div class="setting-item">
+        <div>
+          <strong>Sound Effects</strong>
+          <p>Enable simple feedback sounds for games and achievements.</p>
+        </div>
+        <label class="switch">
+          <input type="checkbox" id="soundEffectsToggle" onchange="toggleSetting('soundEffects')">
+          <span class="slider"></span>
+        </label>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h4>Account</h4>
+      <div class="form-grid settings-form-grid">
+        <div class="input-group has-label">
+          <label>Current Password</label>
+          <input id="currentPassword" type="password" placeholder="Enter current password">
+        </div>
+        <div class="input-group has-label">
+          <label>New Password</label>
+          <input id="newPassword" type="password" placeholder="At least 6 characters">
+        </div>
+        <div class="input-group has-label full-width">
+          <label>Confirm New Password</label>
+          <input id="confirmNewPassword" type="password" placeholder="Repeat new password">
+        </div>
+      </div>
+      <div class="profile-actions settings-actions">
+        <button class="btn-primary" type="button" onclick="changePassword()">Change Password</button>
+        <button class="btn-secondary" type="button" onclick="exportAccountData()">Export Data</button>
+        <button class="btn-danger" type="button" onclick="clearLocalData()">Clear Local Data</button>
+        <p id="accountStatus" class="status-msg"></p>
+      </div>
+    </div>
+
+    <div class="settings-section">
+      <h4>Support</h4>
+      <div class="support-grid">
+        <div class="support-card">
+          <div class="support-head">
+            <strong>Contact CodeLab</strong>
+            <span class="badge">Help</span>
+          </div>
+          <div class="support-items">
+            <a class="support-item" href="mailto:CodeLab@gmail.com">
+              <span class="support-icon">✉</span>
+              <span>
+                <span class="support-label">Email</span>
+                <span class="support-value">CodeLab@gmail.com</span>
+              </span>
+            </a>
+            <a class="support-item" href="tel:+639243243243">
+              <span class="support-icon">☎</span>
+              <span>
+                <span class="support-label">Phone (PH)</span>
+                <span class="support-value">+63 924 324 3243</span>
+              </span>
+            </a>
+          </div>
+          <div class="support-actions">
+            <a class="btn-secondary support-btn" href="mailto:CodeLab@gmail.com?subject=CodeLab%20Support%20Request&body=Hi%20CodeLab%2C%0A%0A%28Describe%20your%20issue%20here%29%0A%0AUsername%3A%20">
+              Report a Bug
+            </a>
+            <a class="btn-secondary support-btn" href="mailto:CodeLab@gmail.com?subject=Feature%20Request%20for%20CodeLab&body=Hi%20CodeLab%2C%0A%0AI%20want%20to%20suggest%3A%20">
+              Suggest a Feature
+            </a>
+          </div>
+        </div>
+
+        <div class="support-card">
+          <div class="support-head">
+            <strong>Tips</strong>
+            <span class="badge">Quick</span>
+          </div>
+          <ul class="support-list">
+            <li>Verify your email/phone to secure your profile.</li>
+            <li>Use Export Data before clearing local data.</li>
+            <li>Turn on Sound Effects for game feedback.</li>
+          </ul>
+        </div>
+      </div>
+    </div>
+
+    <div class="settings-footer">
+      <button class="btn-danger settings-full-btn" onclick="logout()">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="main">
+    <!-- Dashboard -->
+    <div class="card page active" id="dashboard">
+      <div class="page-header">
+        <h3>Dashboard</h3>
+        <span class="badge">Student</span>
+      </div>
+      <div class="stats-grid">
+        <div class="stat-box">
+          <h4>Level</h4>
+          <p id="level">1</p>
+        </div>
+        <div class="stat-box">
+          <h4>XP</h4>
+          <p id="xp">150</p>
+        </div>
+        <div class="stat-box">
+          <h4>Lessons</h4>
+          <p id="lessonsDone">3</p>
+        </div>
+        <div class="stat-box">
+          <h4>Quizzes</h4>
+          <p id="quizzesTaken">2</p>
+        </div>
+      </div>
+      <div class="progress-container">
+        <div class="progress-label">
+          <span>Progress to Level <span id="nextLevelDisplay">2</span></span>
+          <span id="xpProgressLabel">150/200 XP</span>
+        </div>
+        <div class="progress">
+          <div class="bar" id="progress"></div>
+        </div>
+      </div>
+      <div id="badges"></div>
+
+      <!-- Analytics Section -->
+      <div class="analytics-panel">
+        <div class="analytics-header">
+          <div>
+            <h4>Live Analytics</h4>
+            <p>Real-time learning activity and performance insights.</p>
+          </div>
+          <span class="badge">Live</span>
+        </div>
+        <div class="analytics-grid">
+          <div class="analytics-card">
+            <span class="analytics-label">Completion Rate</span>
+            <strong id="analyticsCompletionRate">0%</strong>
+            <p>Lessons completed out of available topics.</p>
+          </div>
+          <div class="analytics-card">
+            <span class="analytics-label">XP To Next Level</span>
+            <strong id="analyticsXpToNext">0 XP</strong>
+            <p>How much progress remains before leveling up.</p>
+          </div>
+          <div class="analytics-card">
+            <span class="analytics-label">Typing Peak</span>
+            <strong id="analyticsTypingPeak">0 WPM</strong>
+            <p>Your best recorded typing speed so far.</p>
+          </div>
+          <div class="analytics-card">
+            <span class="analytics-label">Puzzle Progress</span>
+            <strong id="analyticsPuzzleProgress">0/0</strong>
+            <p>Completed HTML puzzles across all available levels.</p>
+          </div>
+        </div>
+      <div class="analytics-strip">
+          <div class="analytics-mini">
+            <span class="analytics-mini-label">Study Streak</span>
+            <strong id="analyticsStudyStreak">1 day</strong>
+          </div>
+          <div class="analytics-mini">
+            <span class="analytics-mini-label">Activity Score</span>
+            <strong id="analyticsActivityScore">0</strong>
+          </div>
+          <div class="analytics-mini">
+            <span class="analytics-mini-label">Account Status</span>
+            <strong id="analyticsAccountStatus">Standard</strong>
+          </div>
+        </div>
+        <div class="analytics-charts">
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h5>XP Momentum</h5>
+                <p>Recent learning pace across your weekly activity.</p>
+              </div>
+              <span id="analyticsChartDelta" class="badge">+0%</span>
+            </div>
+            <svg class="line-chart" viewBox="0 0 320 160" preserveAspectRatio="none" aria-hidden="true">
+              <polyline id="analyticsLineGlow" class="line-glow" points="0,140 50,120 100,110 150,90 200,80 250,65 320,40"></polyline>
+              <polyline id="analyticsLinePath" class="line-path" points="0,140 50,120 100,110 150,90 200,80 250,65 320,40"></polyline>
+            </svg>
+            <div id="analyticsLineDots" class="line-dots"></div>
+            <div class="chart-axis-labels">
+              <span>Mon</span>
+              <span>Tue</span>
+              <span>Wed</span>
+              <span>Thu</span>
+              <span>Fri</span>
+              <span>Sat</span>
+              <span>Sun</span>
+            </div>
+          </div>
+          <div class="chart-card">
+            <div class="chart-card-header">
+              <div>
+                <h5>Performance Mix</h5>
+                <p>Current strength across lessons, puzzles, typing, and quizzes.</p>
+              </div>
+            </div>
+            <div class="bar-chart">
+              <div class="bar-row">
+                <span>Lessons</span>
+                <div class="bar-track"><div id="analyticsBarLessons" class="bar-fill"></div></div>
+                <strong id="analyticsBarLessonsValue">0%</strong>
+              </div>
+              <div class="bar-row">
+                <span>Puzzles</span>
+                <div class="bar-track"><div id="analyticsBarPuzzles" class="bar-fill"></div></div>
+                <strong id="analyticsBarPuzzlesValue">0%</strong>
+              </div>
+              <div class="bar-row">
+                <span>Typing</span>
+                <div class="bar-track"><div id="analyticsBarTyping" class="bar-fill"></div></div>
+                <strong id="analyticsBarTypingValue">0%</strong>
+              </div>
+              <div class="bar-row">
+                <span>Quizzes</span>
+                <div class="bar-track"><div id="analyticsBarQuizzes" class="bar-fill"></div></div>
+                <strong id="analyticsBarQuizzesValue">0%</strong>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Lessons -->
+    <div class="card page" id="lesson">
+      <div class="page-header">
+        <h3>HTML Lessons</h3>
+      </div>
+      <div class="topic-grid" id="topicGrid"></div>
+      <!-- LESSON DETAIL (New hierarchy level) -->
+      <div id="lessonDetail" style="display:none;">
+        <div class="lesson-header">
+          <h2 id="lessonDetailTitle">Lesson Title</h2>
+          <span id="lessonDetailBadge" class="badge"></span>
+          <button onclick="goBackToLessons()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">← Back to Lessons</button>
+        </div>
+        <p id="lessonDetailIntro"></p>
+        <div class="topic-grid" id="lessonTopicsGrid" style="margin-top: var(--space-xl);"></div>
+      </div>
+      <!-- INDIVIDUAL TOPIC CONTENT -->
+      <div id="lessonContent" style="display:none;">
+        <div class="lesson-header">
+          <h2 id="lessonTitle">Lesson Title</h2>
+          <span id="lessonBadge" class="badge"></span>
+          <button onclick="goBackToTopics()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">← Back</button>
+        </div>
+        <div class="lesson-body">
+          <p id="lessonDescription"></p>
+          
+          <h4>Steps:</h4>
+          <ol id="lessonSteps"></ol>
+          
+          <h4>Code Example:</h4>
+          <div id="lessonCode"></div>
+        </div>
+        
+        <!-- Activity Section -->
+        <div class="activity-section">
+          <h4 id="activityPrompt">Your Task</h4>
+          <div class="activity-editor">
+            <div class="activity-header">
+              <span>Your Code</span>
+              <button onclick="runActivity()" class="btn-run">▶ Run</button>
+            </div>
+            <textarea id="activityCode"></textarea>
+          </div>
+          <iframe id="activityOutput" sandbox="allow-same-origin"></iframe>
+          
+          <div id="activityHint" class="activity-hint" style="display:none;"></div>
+          
+          <div class="activity-actions">
+            <button onclick="checkActivity()" class="btn-primary" id="checkActivityBtn">✅ Check Answer</button>
+            <button onclick="completeLesson()" class="btn-primary" id="completeLessonBtn" style="display:none;">⭐ Complete Lesson (+50 XP)</button>
+          </div>
+          
+          <div id="activityResult" class="activity-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Quizzes -->
+    <div class="card page" id="quizzes">
+      <div class="page-header">
+        <h3>Lesson Quizzes</h3>
+        <span id="quizzesCountBadge" class="badge">0/0 Unlocked</span>
+      </div>
+      <div id="quizGrid" class="topic-grid quiz-grid"></div>
+      <div id="quizContent" style="display:none;">
+        <div class="lesson-header">
+          <h2 id="quizTitle">Quiz Title</h2>
+          <span id="quizBadge" class="badge">Locked</span>
+          <button onclick="goBackToQuizzes()" style="background:none;border:none;font-size:1.5rem;cursor:pointer;">← Back to Quizzes</button>
+        </div>
+        <div class="quiz-panel">
+          <p id="quizIntro"></p>
+          <div id="quizQuestions" class="quiz-questions"></div>
+          <div class="quiz-actions">
+            <button id="submitQuizBtn" class="btn-primary" onclick="submitQuiz()">Submit Quiz</button>
+          </div>
+          <div id="quizResult" class="activity-result"></div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Achievements -->
+    <div class="card page" id="achievements">
+      <div class="page-header">
+        <h3>Achievements</h3>
+        <span id="achievementsCount" class="badge">0/100</span>
+      </div>
+      <div class="achievements-grid"></div>
+    </div>
+
+    <!-- GAMES PAGE - NEW -->
+    <div class="card page" id="games">
+      <div class="page-header">
+        <h3>🎮 Games Hub</h3>
+        <span class="badge">Earn XP • Level Up</span>
+      </div>
+      
+      <!-- Games Tabs -->
+      <div class="games-tabs">
+        <button class="editor-tab active" onclick="showGamesMode('rush')">🏷️ Tag Rush</button>
+        <button class="editor-tab" onclick="showGamesMode('typing')">⌨️ Typing</button>
+        <button class="editor-tab" onclick="showGamesMode('puzzle')">🧩 Puzzles</button>
+      </div>
+
+      <!-- Tag Rush Game -->
+      <div id="gamesRush" class="game-section active">
+        <div class="game-header">
+          <h4>🏷️ Tag Rush</h4>
+          <div class="game-stats">
+            <span>Score: <span id="rushScore">0</span></span>
+            <span>Streak: <span id="rushStreak">0</span></span>
+            <span>Level: <span id="rushLevel">1</span></span>
+            <span>Time: <span id="rushTime">45s</span></span>
+          </div>
+        </div>
+        <div class="typing-options">
+          <label for="rushDurationSelect">Round Length</label>
+          <select id="rushDurationSelect" onchange="setRushDuration(this.value)">
+            <option value="30">30 seconds</option>
+            <option value="45" selected>45 seconds</option>
+            <option value="60">1 minute</option>
+            <option value="120">2 minutes</option>
+          </select>
+        </div>
+        <div class="rush-board">
+          <div class="rush-card">
+            <span class="rush-label">Choose the best HTML tag</span>
+            <h5 id="rushPromptTitle">Press start to begin</h5>
+            <p id="rushPromptText">You will get quick prompts about page structure, semantics, and media elements.</p>
+          </div>
+          <div class="rush-options" id="rushOptions"></div>
+        </div>
+        <div id="rushResult" class="activity-result" style="display:none;"></div>
+        <div class="typing-actions">
+          <button class="btn-primary" id="rushStartBtn" onclick="startRushGame()">▶ Start Round (45s)</button>
+          <button class="btn-secondary" id="rushPauseBtn" onclick="pauseRushGame()" style="display:none;">⏸️ Pause</button>
+          <button class="btn-secondary" onclick="skipRushQuestion()">⏭ Skip</button>
+        </div>
+        <div class="game-controls">
+          <p>Answer quickly to build streaks, increase score, and sharpen your HTML tag instincts.</p>
+        </div>
+      </div>
+
+      <!-- Typing Game -->
+      <div id="gamesTyping" class="game-section">
+        <div class="game-header">
+          <h4>⌨️ Typing Speed Test</h4>
+          <div class="typing-stats">
+            <span>WPM: <span id="typingWPM">0</span></span>
+            <span>Accuracy: <span id="typingAccuracy">0</span>%</span>
+            <span>Level: <span id="typingLevel">1</span></span>
+          </div>
+        </div>
+        <div class="typing-meta">
+          <span>Time Left: <strong id="typingTimeLeft">60s</strong></span>
+          <span>Characters: <strong id="typingChars">0</strong></span>
+          <span>Words Completed: <strong id="typingWordsDone">0</strong></span>
+        </div>
+        <div class="typing-options">
+          <label for="typingDurationSelect">Duration</label>
+          <select id="typingDurationSelect" onchange="setTypingDuration(this.value)">
+            <option value="15">15 seconds</option>
+            <option value="30">30 seconds</option>
+            <option value="60" selected>1 minute</option>
+            <option value="120">2 minutes</option>
+            <option value="300">5 minutes</option>
+          </select>
+        </div>
+        <div id="typingDisplay" class="typing-display">Click "Start Test" to begin →</div>
+        <div class="typing-progress">
+          <div id="typingProgressBar"></div>
+        </div>
+        <input type="text" id="typingInput" placeholder="Type the CSS words above..." disabled>
+        <div class="typing-actions">
+          <button class="btn-primary" id="typingStartBtn" onclick="startTypingTest()">▶ Start Test (60s)</button>
+          <button class="btn-secondary" id="typingPauseBtn" onclick="pauseTypingTest()" style="display:none;">⏸️ Pause</button>
+        </div>
+        <div id="typingResult" class="activity-result" style="display:none;"></div>
+        <div id="typingResultsGrid" class="typing-results-grid" style="display:none;">
+          <div class="typing-result-card">
+            <span>Net WPM</span>
+            <strong id="typingResultWpm">0</strong>
+          </div>
+          <div class="typing-result-card">
+            <span>WPS</span>
+            <strong id="typingResultWps">0.0</strong>
+          </div>
+          <div class="typing-result-card">
+            <span>Accuracy</span>
+            <strong id="typingResultAccuracy">0%</strong>
+          </div>
+          <div class="typing-result-card">
+            <span>Correct Chars</span>
+            <strong id="typingResultCorrectChars">0</strong>
+          </div>
+          <div class="typing-result-card">
+            <span>Total Chars</span>
+            <strong id="typingResultTotalChars">0</strong>
+          </div>
+          <div class="typing-result-card">
+            <span>Time Used</span>
+            <strong id="typingResultTimeUsed">0s</strong>
+          </div>
+        </div>
+      </div>
+
+      <!-- Puzzle Game -->
+      <div id="gamesPuzzle" class="game-section">
+        <div class="game-header">
+          <h4>🧠 Semantic Match</h4>
+          <span>Level <span id="puzzleLevelNum">1</span>/<span id="puzzleLevelTotal">1</span> • <span id="puzzleXp">+10 XP</span></span>
+        </div>
+
+        <div class="puzzle-nav-row">
+          <div id="puzzleLevelButtons"></div>
+        </div>
+
+        <div class="puzzle-layout">
+          <div class="puzzle-info-panel">
+            <h5 id="puzzleTitle">Semantic Match</h5>
+            <p id="puzzleDifficulty" class="puzzle-difficulty">Beginner</p>
+            <p id="puzzleDescription">Flip cards and match each HTML tag with the right meaning.</p>
+            <span id="puzzleCompletedBadge" class="badge" style="display:none;">✅ Completed</span>
+            <div class="typing-meta puzzle-meta">
+              <span>Moves: <strong id="puzzleMoves">0</strong></span>
+              <span>Matches: <strong id="puzzleMatches">0</strong></span>
+              <span>Time: <strong id="puzzleTimer">0s</strong></span>
+            </div>
+            <button onclick="togglePuzzleHint()" class="btn-secondary" style="margin-top:12px;">💡 Show Hint</button>
+            <div id="puzzleHint" class="activity-hint" style="display:none;"></div>
+          </div>
+
+          <div class="puzzle-play-panel">
+            <div class="puzzle-toolbar">
+              <strong>Match every tag to its purpose</strong>
+              <button onclick="resetPuzzleLevel()" class="btn-secondary">🔄 Reset Board</button>
+            </div>
+            <div id="puzzleBoard" class="puzzle-board"></div>
+            <div id="puzzleResult" class="activity-result"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="script.js"></script>
+<!-- achievements-fixed.js removed - merged into script.js -->
+<!-- challenges.js merged into script.js -->
+<script>
+  window.htmlLessons = window.htmlLessons || [];
+</script>
+
+</body>
+</html>
+
+
+
